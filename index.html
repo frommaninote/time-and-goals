@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리가 함께 마주할 시간과 목표</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Noto Sans KR Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Noto Sans KR', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            warmbg: '#F5F3EE',
+            charcoal: '#232322',
+            muted: '#6B6A65',
+            brown: '#7A5438',
+            brownlight: '#F3ECE4',
+            warmborder: '#E5DEC9',
+            accentred: '#232322',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #F5F3EE;
+      color: #232322;
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+    }
+
+    /* A4 Paper Card on Screen */
+    .a4-sheet {
+      width: 100%;
+      max-width: 210mm;
+      background-color: #FFFFFF;
+      box-shadow: 0 12px 36px -6px rgba(35, 35, 34, 0.08), 0 0 0 1px rgba(229, 222, 201, 0.85);
+    }
+
+    /* Custom Checkbox Pills (Section 1) */
+    .check-pill input[type="checkbox"]:checked + .pill-box {
+      background-color: #232322;
+      border-color: #232322;
+    }
+    .check-pill input[type="checkbox"]:checked + .pill-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .check-pill:has(input:checked) {
+      background-color: #F5F3EE;
+      border-color: #232322;
+    }
+
+    /* Mini Checkboxes (Section 2 Fixed Expenses) */
+    .mini-check input[type="checkbox"]:checked + .mini-box {
+      background-color: #7A5438;
+      border-color: #7A5438;
+    }
+    .mini-check input[type="checkbox"]:checked + .mini-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Selectable Investment Horizon Cards (Section 3) */
+    .horizon-card:has(input:checked) {
+      box-shadow: 0 0 0 2px #232322;
+    }
+    .horizon-card input[type="checkbox"]:checked + .horizon-box {
+      background-color: #232322;
+      border-color: #232322;
+    }
+    .horizon-card input[type="checkbox"]:checked + .horizon-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Print Rules: Strictly ONE A4 Portrait Page */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 210mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .a4-sheet {
+        width: 210mm !important;
+        max-width: 210mm !important;
+        margin: 0 !important;
+        padding: 9mm 12mm 8mm 12mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+      }
+
+      .print-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .print-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .print-grid-12 {
+        grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+      }
+      .print-col-5 {
+        grid-column: span 5 / span 5 !important;
+      }
+      .print-col-7 {
+        grid-column: span 7 / span 7 !important;
+      }
+      .print-row {
+        flex-direction: row !important;
+        align-items: center !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-4 px-2.5 sm:py-7 sm:px-5">
+
+  <!-- Top Toolbar (Hidden on Print) -->
+  <div class="no-print w-full max-w-[210mm] mb-3.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 text-xs text-muted">
+      <span class="inline-block w-2 h-2 rounded-full bg-brown shrink-0"></span>
+      <span id="save-status" class="whitespace-nowrap">브라우저에 자동 저장됩니다</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        id="btn-reset"
+        type="button"
+        class="px-3 py-1.5 text-xs font-medium bg-white border border-warmborder text-muted rounded-xl hover:text-[#962D22] hover:border-[#E6B8B3] transition shadow-sm cursor-pointer whitespace-nowrap"
+      >
+        초기화
+      </button>
+      <button
+        id="btn-print"
+        type="button"
+        class="px-3.5 py-1.5 text-xs font-semibold bg-charcoal text-white rounded-xl hover:bg-neutral-700 transition shadow-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+        </svg>
+        A4 인쇄 / PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Main A4 Sheet -->
+  <main class="a4-sheet rounded-3xl p-4 sm:p-7 flex flex-col">
+
+    <!-- Header -->
+    <header class="print-row flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-1">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-charcoal leading-tight">
+          우리가 함께 마주할 시간과 목표
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs text-muted self-start sm:self-auto">
+        <div class="flex items-center gap-1.5">
+          <label for="plan-date" class="font-semibold text-charcoal shrink-0 whitespace-nowrap">작성일</label>
+          <input
+            type="date"
+            id="plan-date"
+            class="bg-[#FAF8F3] border border-warmborder rounded-lg px-2 py-1 text-xs text-charcoal focus:outline-none focus:border-brown"
+          />
+        </div>
+        <div class="flex items-center gap-1 bg-[#FAF8F3] border border-warmborder rounded-lg px-2 py-1">
+          <label for="partner-a" class="sr-only">첫 번째 이름</label>
+          <input
+            type="text"
+            id="partner-a"
+            placeholder="이름"
+            class="w-11 sm:w-12 text-center bg-transparent text-xs font-medium text-charcoal focus:outline-none placeholder:text-muted/60"
+          />
+          <span class="text-brown text-xs select-none" aria-hidden="true">♥</span>
+          <label for="partner-b" class="sr-only">두 번째 이름</label>
+          <input
+            type="text"
+            id="partner-b"
+            placeholder="이름"
+            class="w-11 sm:w-12 text-center bg-transparent text-xs font-medium text-charcoal focus:outline-none placeholder:text-muted/60"
+          />
+        </div>
+      </div>
+    </header>
+
+    <!-- Section 1: 함께 나아갈 첫번째 목표 -->
+    <section class="mt-3">
+      <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 mb-2">
+        <h2 class="text-sm sm:text-[15px] font-bold text-charcoal">
+          1. 함께 나아갈 첫번째 목표
+        </h2>
+        <span class="text-[11px] font-medium text-muted whitespace-nowrap">
+          가장 우선되는 항목 1개만 선택해 보세요
+        </span>
+      </div>
+
+      <!-- 1줄: 1억모으기 · 내집마련 · 육아준비 · 노후준비 · 기타(직접 입력) -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 print:grid-cols-5 gap-1.5">
+        <label class="check-pill flex items-center gap-2 px-2.5 py-2 rounded-xl border border-warmborder bg-white cursor-pointer transition hover:bg-[#FAF8F3]">
+          <input type="checkbox" id="chk-100m" class="sr-only" />
+          <span class="pill-box w-3.5 h-3.5 rounded border border-[#BDB5A6] flex items-center justify-center shrink-0 transition">
+            <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+          </span>
+          <span class="text-xs font-medium text-charcoal whitespace-nowrap">1억모으기</span>
+        </label>
+
+        <label class="check-pill flex items-center gap-2 px-2.5 py-2 rounded-xl border border-warmborder bg-white cursor-pointer transition hover:bg-[#FAF8F3]">
+          <input type="checkbox" id="chk-house" class="sr-only" />
+          <span class="pill-box w-3.5 h-3.5 rounded border border-[#BDB5A6] flex items-center justify-center shrink-0 transition">
+            <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+          </span>
+          <span class="text-xs font-medium text-charcoal whitespace-nowrap">내집마련</span>
+        </label>
+
+        <label class="check-pill flex items-center gap-2 px-2.5 py-2 rounded-xl border border-warmborder bg-white cursor-pointer transition hover:bg-[#FAF8F3]">
+          <input type="checkbox" id="chk-birth" class="sr-only" />
+          <span class="pill-box w-3.5 h-3.5 rounded border border-[#BDB5A6] flex items-center justify-center shrink-0 transition">
+            <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+          </span>
+          <span class="text-xs font-medium text-charcoal whitespace-nowrap">육아준비</span>
+        </label>
+
+        <label class="check-pill flex items-center gap-2 px-2.5 py-2 rounded-xl border border-warmborder bg-white cursor-pointer transition hover:bg-[#FAF8F3]">
+          <input type="checkbox" id="chk-baby" class="sr-only" />
+          <span class="pill-box w-3.5 h-3.5 rounded border border-[#BDB5A6] flex items-center justify-center shrink-0 transition">
+            <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+          </span>
+          <span class="text-xs font-medium text-charcoal whitespace-nowrap">노후준비</span>
+        </label>
+
+        <label class="check-pill col-span-2 sm:col-span-1 print:col-span-1 flex items-center gap-2 px-2.5 py-2 rounded-xl border border-warmborder bg-white cursor-pointer transition hover:bg-[#FAF8F3]">
+          <input type="checkbox" id="chk-retire" class="sr-only" />
+          <span class="pill-box w-3.5 h-3.5 rounded border border-[#BDB5A6] flex items-center justify-center shrink-0 transition">
+            <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+          </span>
+          <input
+            type="text"
+            id="goal-etc-memo"
+            placeholder="기타 (직접 입력)"
+            class="w-full min-w-0 bg-transparent text-xs font-medium text-charcoal placeholder:text-muted/70 focus:outline-none"
+          />
+        </label>
+      </div>
+
+      <!-- 2줄: 목표시점 + 구체적인 목표 -->
+      <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-12 print:grid-cols-12 gap-1.5">
+        <div class="sm:col-span-5 print:col-span-5 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF8F3] border border-[#E5DEC9]">
+          <label for="goal-timing-text" class="text-xs font-bold text-charcoal shrink-0 whitespace-nowrap">목표시점</label>
+          <input
+            type="text"
+            id="goal-timing-text"
+            placeholder="예) 5년뒤"
+            class="w-[62px] shrink-0 bg-white border border-warmborder rounded-lg px-2 py-0.5 text-xs text-center text-charcoal placeholder:text-muted/60 focus:outline-none focus:border-brown"
+          />
+          <input
+            type="date"
+            id="goal-timing"
+            class="w-full min-w-0 bg-white border border-warmborder rounded-lg px-2 py-0.5 text-xs text-charcoal focus:outline-none focus:border-brown"
+          />
+        </div>
+        <div class="sm:col-span-7 print:col-span-7 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF8F3] border border-[#E5DEC9]">
+          <label for="needed-timing" class="text-xs font-bold text-charcoal shrink-0 whitespace-nowrap">구체적인 목표</label>
+          <input
+            type="text"
+            id="needed-timing"
+            placeholder="예) 신혼집 보증금 1억 만들기"
+            class="w-full min-w-0 bg-transparent text-xs text-charcoal placeholder:text-muted/70 focus:outline-none"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 목표에 닿기 위한 우리의 자금 현황 -->
+    <section class="mt-3">
+      <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 mb-2">
+        <h2 class="text-sm sm:text-[15px] font-bold text-charcoal">
+          2. 목표에 닿기 위한 우리의 자금 현황
+        </h2>
+        <span class="text-[11px] font-medium text-muted whitespace-nowrap">
+          숫자를 입력하면 합산과 비율이 자동으로 계산됩니다 (단위: 만원)
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <!-- Top Row 2-Column Grid -->
+        <div class="print-grid-2 grid grid-cols-1 md:grid-cols-2 gap-2 items-stretch">
+          <!-- Left Column: 현재 보유 순자산 + 서로의 실수령 소득 체크 -->
+          <div class="flex flex-col gap-2">
+            <!-- 현재 보유 순자산 (2x2 그리드) -->
+            <div class="p-3 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-charcoal shrink-0 whitespace-nowrap">
+                  현재 보유 순자산
+                </span>
+                <span class="text-[10.5px] font-bold text-charcoal bg-[#EFEAE1] px-2.5 py-0.5 rounded-md whitespace-nowrap shrink-0">
+                  합산 <span id="calc-net-worth">0</span>만원
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <!-- 부동산 -->
+                <div class="flex items-center bg-white border border-[#DFD8C8] rounded-lg px-2 py-1 focus-within:border-brown min-w-0">
+                  <label for="asset-realestate" class="text-[10px] font-bold text-muted shrink-0 mr-1.5 whitespace-nowrap">부동산</label>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    id="asset-realestate"
+                    placeholder="0"
+                    class="w-full min-w-0 text-right text-[11px] font-bold text-charcoal bg-transparent focus:outline-none pr-0.5"
+                  />
+                  <span class="text-[9.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                </div>
+                <!-- 주식 -->
+                <div class="flex items-center bg-white border border-[#DFD8C8] rounded-lg px-2 py-1 focus-within:border-brown min-w-0">
+                  <label for="asset-stock" class="text-[10px] font-bold text-muted shrink-0 mr-1.5 whitespace-nowrap">주식</label>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    id="asset-stock"
+                    placeholder="0"
+                    class="w-full min-w-0 text-right text-[11px] font-bold text-charcoal bg-transparent focus:outline-none pr-0.5"
+                  />
+                  <span class="text-[9.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                </div>
+                <!-- 현금(비상금제외) -->
+                <div class="flex items-center bg-white border border-[#DFD8C8] rounded-lg px-2 py-1 focus-within:border-brown min-w-0">
+                  <label for="asset-cash" class="text-[10px] font-bold text-muted shrink-0 mr-1.5 whitespace-nowrap">현금(비상금제외)</label>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    id="asset-cash"
+                    placeholder="0"
+                    class="w-full min-w-0 text-right text-[11px] font-bold text-charcoal bg-transparent focus:outline-none pr-0.5"
+                  />
+                  <span class="text-[9.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                </div>
+                <!-- 기타 (항목명 직접 입력) -->
+                <div class="flex items-center bg-white border border-[#DFD8C8] rounded-lg px-2 py-1 focus-within:border-brown min-w-0">
+                  <input
+                    type="text"
+                    id="asset-etc-label"
+                    placeholder="기타"
+                    class="w-[40px] text-[10px] font-bold text-muted bg-transparent border-b border-[#CFCAC0] focus:outline-none focus:border-brown mr-1.5 shrink-0"
+                  />
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    id="asset-etc"
+                    placeholder="0"
+                    class="w-full min-w-0 text-right text-[11px] font-bold text-charcoal bg-transparent focus:outline-none pr-0.5"
+                  />
+                  <span class="text-[9.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 서로의 실수령 소득 체크 -->
+            <div class="flex-1 p-3 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] flex flex-col justify-between gap-2.5">
+              <span class="block text-xs font-bold text-charcoal leading-tight">서로의 실수령 소득 체크</span>
+
+              <!-- me / you / 합산 -->
+              <div class="flex items-end gap-2.5 mt-auto">
+                <div class="flex-1 min-w-0">
+                  <label for="income-husband" class="block text-[10px] font-semibold text-[#7A5438] mb-1 whitespace-nowrap">me</label>
+                  <div class="flex items-baseline gap-1 border-b border-[#CFCAC0] pb-1">
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      id="income-husband"
+                      placeholder="0"
+                      class="w-full min-w-0 bg-transparent text-base sm:text-lg font-extrabold text-[#7A5438] placeholder:text-[#7A5438]/40 focus:outline-none"
+                    />
+                    <span class="text-[10.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <label for="income-wife" class="block text-[10px] font-semibold text-[#A87C58] mb-1 whitespace-nowrap">you</label>
+                  <div class="flex items-baseline gap-1 border-b border-[#CFCAC0] pb-1">
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      id="income-wife"
+                      placeholder="0"
+                      class="w-full min-w-0 bg-transparent text-base sm:text-lg font-extrabold text-[#A87C58] placeholder:text-[#A87C58]/40 focus:outline-none"
+                    />
+                    <span class="text-[10.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+                <span class="text-[10.5px] font-bold text-charcoal bg-[#EFEAE1] px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 mb-0.5">
+                  합산 <span id="calc-total-income">0</span>만원
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Card: 월 필수 고정지출 -->
+          <div class="p-3 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] flex flex-col justify-between gap-2">
+            <!-- Header: Title -->
+            <div class="flex items-center justify-between gap-2 pb-1">
+              <span class="text-xs font-bold text-charcoal whitespace-nowrap">월 필수 고정지출</span>
+              <input type="hidden" id="fixed-expense" value="" />
+            </div>
+
+            <!-- 2-Column Split: 고정·필수 지출 / 변동·생활 지출 -->
+            <div class="grid grid-cols-2 gap-3 flex-1 items-start">
+              <!-- Left Column: 고정 · 필수 지출 -->
+              <div class="flex flex-col gap-1.5 pr-1">
+                <div class="flex items-center gap-1 mb-0.5">
+                  <span class="text-[10.5px] font-bold text-charcoal whitespace-nowrap">고정 · 필수 지출</span>
+                  <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#EFEAE1] text-[#8A7B6A] text-[8.5px] font-bold leading-none shrink-0" title="매월 고정적으로 나가는 필수 지출 항목">i</span>
+                </div>
+
+                <!-- 대출 상환 -->
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                    <label class="mini-check flex items-center shrink-0 cursor-pointer select-none">
+                      <input type="checkbox" id="chk-exp-loan" class="sr-only" />
+                      <span class="mini-box w-3.5 h-3.5 rounded-[4px] border border-[#B5A89A] bg-white flex items-center justify-center shrink-0 transition">
+                        <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                      </span>
+                    </label>
+                    <input
+                      type="text"
+                      id="exp-loan-label"
+                      placeholder="예) 전세, 학자금"
+                      class="w-full min-w-0 bg-transparent border-b border-[#CFCAC0] text-[10px] font-semibold text-charcoal placeholder:text-muted/60 focus:outline-none focus:border-brown"
+                    />
+                    <span class="text-[10px] font-semibold text-charcoal whitespace-nowrap shrink-0">상환</span>
+                  </div>
+                  <div class="w-[64px] shrink-0 flex items-center bg-white border border-[#DFD8C8] rounded-md px-1.5 py-0.5 focus-within:border-brown">
+                    <input type="text" inputmode="numeric" id="exp-loan-amt" placeholder="0" class="w-full min-w-0 bg-transparent text-right text-[10px] font-semibold text-charcoal focus:outline-none pr-0.5" />
+                    <span class="text-[9px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+
+                <!-- 월세 -->
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <label class="mini-check flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-exp-rent" class="sr-only" />
+                    <span class="mini-box w-3.5 h-3.5 rounded-[4px] border border-[#B5A89A] bg-white flex items-center justify-center shrink-0 transition">
+                      <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    </span>
+                    <span class="text-[10px] font-semibold text-charcoal whitespace-nowrap">월세</span>
+                  </label>
+                  <div class="w-[64px] shrink-0 flex items-center bg-white border border-[#DFD8C8] rounded-md px-1.5 py-0.5 focus-within:border-brown">
+                    <input type="text" inputmode="numeric" id="exp-rent-amt" placeholder="0" class="w-full min-w-0 bg-transparent text-right text-[10px] font-semibold text-charcoal focus:outline-none pr-0.5" />
+                    <span class="text-[9px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+
+                <!-- 공과·관리비 -->
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <label class="mini-check flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-exp-admin" class="sr-only" />
+                    <span class="mini-box w-3.5 h-3.5 rounded-[4px] border border-[#B5A89A] bg-white flex items-center justify-center shrink-0 transition">
+                      <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    </span>
+                    <span class="text-[10px] font-semibold text-charcoal whitespace-nowrap">공과·관리비</span>
+                  </label>
+                  <div class="w-[64px] shrink-0 flex items-center bg-white border border-[#DFD8C8] rounded-md px-1.5 py-0.5 focus-within:border-brown">
+                    <input type="text" inputmode="numeric" id="exp-admin-amt" placeholder="0" class="w-full min-w-0 bg-transparent text-right text-[10px] font-semibold text-charcoal focus:outline-none pr-0.5" />
+                    <span class="text-[9px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+
+                <!-- 통신비 -->
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <label class="mini-check flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-exp-telecom" class="sr-only" />
+                    <span class="mini-box w-3.5 h-3.5 rounded-[4px] border border-[#B5A89A] bg-white flex items-center justify-center shrink-0 transition">
+                      <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    </span>
+                    <span class="text-[10px] font-semibold text-charcoal whitespace-nowrap">통신비</span>
+                  </label>
+                  <div class="w-[64px] shrink-0 flex items-center bg-white border border-[#DFD8C8] rounded-md px-1.5 py-0.5 focus-within:border-brown">
+                    <input type="text" inputmode="numeric" id="exp-telecom-amt" placeholder="0" class="w-full min-w-0 bg-transparent text-right text-[10px] font-semibold text-charcoal focus:outline-none pr-0.5" />
+                    <span class="text-[9px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+
+                <!-- 보험료(차 포함) -->
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <label class="mini-check flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-exp-insurance" class="sr-only" />
+                    <span class="mini-box w-3.5 h-3.5 rounded-[4px] border border-[#B5A89A] bg-white flex items-center justify-center shrink-0 transition">
+                      <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    </span>
+                    <span class="text-[10px] font-semibold text-charcoal whitespace-nowrap">보험료(차 포함)</span>
+                  </label>
+                  <div class="w-[64px] shrink-0 flex items-center bg-white border border-[#DFD8C8] rounded-md px-1.5 py-0.5 focus-within:border-brown">
+                    <input type="text" inputmode="numeric" id="exp-insurance-amt" placeholder="0" class="w-full min-w-0 bg-transparent text-right text-[10px] font-semibold text-charcoal focus:outline-none pr-0.5" />
+                    <span class="text-[9px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: 변동 · 생활 지출 -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center gap-1 mb-0.5">
+                  <span class="text-[10.5px] font-bold text-charcoal whitespace-nowrap">변동 · 생활 지출</span>
+                </div>
+
+                <!-- 식비 -->
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <label class="mini-check flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-exp-living" class="sr-only" />
+                    <span class="mini-box w-3.5 h-3.5 rounded-[4px] border border-[#B5A89A] bg-white flex items-center justify-center shrink-0 transition">
+                      <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    </span>
+                    <span class="text-[10px] font-semibold text-charcoal whitespace-nowrap">식비</span>
+                  </label>
+                  <div class="w-[64px] shrink-0 flex items-center bg-white border border-[#DFD8C8] rounded-md px-1.5 py-0.5 focus-within:border-brown">
+                    <input type="text" inputmode="numeric" id="exp-living-amt" placeholder="0" class="w-full min-w-0 bg-transparent text-right text-[10px] font-semibold text-charcoal focus:outline-none pr-0.5" />
+                    <span class="text-[9px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+
+                <!-- 용돈 -->
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <label class="mini-check flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-exp-shopping" class="sr-only" />
+                    <span class="mini-box w-3.5 h-3.5 rounded-[4px] border border-[#B5A89A] bg-white flex items-center justify-center shrink-0 transition">
+                      <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    </span>
+                    <span class="text-[10px] font-semibold text-charcoal whitespace-nowrap">용돈</span>
+                  </label>
+                  <div class="w-[64px] shrink-0 flex items-center bg-white border border-[#DFD8C8] rounded-md px-1.5 py-0.5 focus-within:border-brown">
+                    <input type="text" inputmode="numeric" id="exp-shopping-amt" placeholder="0" class="w-full min-w-0 bg-transparent text-right text-[10px] font-semibold text-charcoal focus:outline-none pr-0.5" />
+                    <span class="text-[9px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+
+                <!-- 여행 -->
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <label class="mini-check flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-exp-travel" class="sr-only" />
+                    <span class="mini-box w-3.5 h-3.5 rounded-[4px] border border-[#B5A89A] bg-white flex items-center justify-center shrink-0 transition">
+                      <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    </span>
+                    <span class="text-[10px] font-semibold text-charcoal whitespace-nowrap">여행</span>
+                  </label>
+                  <div class="w-[64px] shrink-0 flex items-center bg-white border border-[#DFD8C8] rounded-md px-1.5 py-0.5 focus-within:border-brown">
+                    <input type="text" inputmode="numeric" id="exp-travel-amt" placeholder="0" class="w-full min-w-0 bg-transparent text-right text-[10px] font-semibold text-charcoal focus:outline-none pr-0.5" />
+                    <span class="text-[9px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+
+                <!-- 쇼핑 -->
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <label class="mini-check flex items-center gap-1.5 flex-1 min-w-0 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-exp-allowance" class="sr-only" />
+                    <span class="mini-box w-3.5 h-3.5 rounded-[4px] border border-[#B5A89A] bg-white flex items-center justify-center shrink-0 transition">
+                      <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                    </span>
+                    <span class="text-[10px] font-semibold text-charcoal whitespace-nowrap">쇼핑</span>
+                  </label>
+                  <div class="w-[64px] shrink-0 flex items-center bg-white border border-[#DFD8C8] rounded-md px-1.5 py-0.5 focus-within:border-brown">
+                    <input type="text" inputmode="numeric" id="exp-allowance-amt" placeholder="0" class="w-full min-w-0 bg-transparent text-right text-[10px] font-semibold text-charcoal focus:outline-none pr-0.5" />
+                    <span class="text-[9px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+
+                <!-- 기타 -->
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                    <label class="mini-check flex items-center shrink-0 cursor-pointer select-none">
+                      <input type="checkbox" id="chk-exp-etc" class="sr-only" />
+                      <span class="mini-box w-3.5 h-3.5 rounded-[4px] border border-[#B5A89A] bg-white flex items-center justify-center shrink-0 transition">
+                        <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                      </span>
+                    </label>
+                    <input type="text" id="fixed-etc-memo" placeholder="기타" class="w-full min-w-0 bg-transparent border-b border-[#CFCAC0] text-[10px] font-semibold text-charcoal focus:outline-none focus:border-brown" />
+                  </div>
+                  <div class="w-[64px] shrink-0 flex items-center bg-white border border-[#DFD8C8] rounded-md px-1.5 py-0.5 focus-within:border-brown">
+                    <input type="text" inputmode="numeric" id="exp-etc-amt" placeholder="0" class="w-full min-w-0 bg-transparent text-right text-[10px] font-semibold text-charcoal focus:outline-none pr-0.5" />
+                    <span class="text-[9px] text-muted shrink-0 whitespace-nowrap">만원</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footnote & Total Badge -->
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <p class="text-[9px] text-muted">
+                ※ 필수 고정지출 합계 기준으로 비상금 규모가 산출됩니다.
+              </p>
+              <span class="text-[10.5px] font-bold text-charcoal bg-[#EFEAE1] px-2.5 py-0.5 rounded-md whitespace-nowrap shrink-0">
+                합산 <span id="calc-fixed-total">0</span>만원
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Row 3-Column Grid: 월 저축/투자 목표액 | 월 여윳돈 | 연간 예상 합산액 -->
+        <div class="print-grid-12 grid grid-cols-1 md:grid-cols-12 gap-2 items-stretch">
+          <!-- Left Card (6 cols): 월 저축 목표액 · 월 투자 목표액 -->
+          <div class="md:col-span-6 p-3 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] grid grid-cols-2 gap-3 items-stretch">
+            <!-- 월 저축 목표액 -->
+            <div class="flex flex-col justify-between gap-2">
+              <div class="h-[24px] flex items-center">
+                <label for="pre-saving" class="text-xs font-bold text-charcoal leading-none whitespace-nowrap">월 저축 목표액</label>
+              </div>
+              <div class="flex items-baseline gap-1 border-b border-[#CFCAC0] pb-1 mt-auto">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="pre-saving"
+                  placeholder="0"
+                  class="w-full min-w-0 bg-transparent text-base sm:text-lg font-extrabold text-charcoal placeholder:text-charcoal/40 focus:outline-none"
+                />
+                <span class="text-[10.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+              </div>
+              <div class="flex items-center bg-white border border-[#DFD8C8] rounded-lg px-2 py-1 focus-within:border-brown">
+                <input
+                  type="text"
+                  id="saving-memo"
+                  placeholder="예) 청약, 예적금"
+                  class="w-full min-w-0 bg-transparent text-[10.5px] text-charcoal placeholder:text-muted/60 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <!-- 월 투자 목표액 -->
+            <div class="flex flex-col justify-between gap-2">
+              <div class="h-[24px] flex items-center">
+                <label for="pre-invest" class="text-xs font-bold text-charcoal leading-none whitespace-nowrap">월 투자 목표액</label>
+              </div>
+              <div class="flex items-baseline gap-1 border-b border-[#CFCAC0] pb-1 mt-auto">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="pre-invest"
+                  placeholder="0"
+                  class="w-full min-w-0 bg-transparent text-base sm:text-lg font-extrabold text-charcoal placeholder:text-charcoal/40 focus:outline-none"
+                />
+                <span class="text-[10.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+              </div>
+              <div class="flex items-center bg-white border border-[#DFD8C8] rounded-lg px-2 py-1 focus-within:border-brown">
+                <input
+                  type="text"
+                  id="invest-monthly-memo"
+                  placeholder="예) 적립식 ETF"
+                  class="w-full min-w-0 bg-transparent text-[10.5px] text-charcoal placeholder:text-muted/60 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Card (4 cols): 월 여윳돈 -->
+          <div class="md:col-span-4 p-3 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] flex flex-col justify-between gap-2">
+            <div class="h-[24px] flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-charcoal leading-none whitespace-nowrap">월 여윳돈</span>
+              <span class="text-[9.5px] font-medium text-muted whitespace-nowrap">실수령 소득 - 고정지출 - 저축·투자 =</span>
+            </div>
+            <div id="calc-spare-wrap" class="flex items-baseline justify-between gap-1 border-b border-[#CFCAC0] pb-1 mt-auto text-[#4A2E1B]">
+              <span id="calc-spare" class="text-base sm:text-lg font-extrabold">0</span>
+              <span class="text-[10.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white border border-[#DFD8C8] rounded-lg px-2 py-1 focus-within:border-brown">
+              <label for="spare-plan" class="text-[10px] font-bold text-charcoal shrink-0 whitespace-nowrap">사용 계획</label>
+              <input
+                type="text"
+                id="spare-plan"
+                placeholder="예) 여행, 경조사비, 쇼핑 등"
+                class="w-full min-w-0 bg-transparent text-[10.5px] text-charcoal placeholder:text-muted/60 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- Right Card (2 cols): 연간 예상 합산액 -->
+          <div class="md:col-span-2 p-3 rounded-2xl bg-[#EFEAE1] border border-[#E5DEC9] flex flex-col justify-between gap-1.5">
+            <div class="h-[24px] flex items-center">
+              <span class="text-xs font-bold text-charcoal leading-none whitespace-nowrap">연간 예상 합산액</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[9.5px] font-medium text-muted whitespace-nowrap">연 저축 + 투자</span>
+              <div class="flex items-baseline justify-between gap-1 border-b border-[#CFCAC0] pb-0.5 text-charcoal">
+                <span id="calc-total-goal-year" class="text-sm sm:text-base font-extrabold">0</span>
+                <span class="text-[9.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[9.5px] font-medium text-muted whitespace-nowrap">연 여윳돈</span>
+              <div id="calc-spare-year-wrap" class="flex items-baseline justify-between gap-1 border-b border-[#CFCAC0] pb-0.5 text-charcoal">
+                <span id="calc-spare-year" class="text-sm sm:text-base font-extrabold">0</span>
+                <span class="text-[9.5px] text-muted shrink-0 whitespace-nowrap">만원</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: 꼭 지켜야할 비상금 / 6개월 비상금 현황 -->
+        <div class="p-3 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] print-grid-12 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <!-- Left Column: Title & Lock Icon & Description -->
+          <div class="md:col-span-3 flex flex-col gap-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-charcoal whitespace-nowrap">꼭 지켜야할 비상금</span>
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#EFEAE1] text-charcoal shrink-0" aria-hidden="true">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M17 9h-1V7a4 4 0 00-8 0v2H7a2 2 0 00-2 2v8a2 2 0 002 2h10a2 2 0 002-2v-8a2 2 0 00-2-2zm-7-2a2 2 0 114 0v2h-4V7z" />
+                </svg>
+              </span>
+            </div>
+            <p class="text-[9.5px] text-muted leading-snug">
+              목돈·투자금, 여행·쇼핑 자금과는 별도로<br />
+              소득이 중단됐을 때 최소 6개월간<br />
+              버틸 수 있는 생활비로 계산합니다.
+            </p>
+          </div>
+
+          <!-- Middle Column: Inputs -->
+          <div class="md:col-span-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="emergency-fixed" class="w-[92px] text-[10.5px] font-bold text-charcoal whitespace-nowrap shrink-0 pl-1">
+                현재 필수고정지출
+              </label>
+              <div class="flex-1 flex items-center bg-white border border-[#DFD8C8] rounded-lg px-2.5 py-1 focus-within:border-brown">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="emergency-fixed"
+                  placeholder="0"
+                  class="w-full min-w-0 bg-transparent text-sm font-extrabold text-charcoal placeholder:text-charcoal/40 focus:outline-none text-right pr-1"
+                />
+                <span class="text-[10px] text-muted shrink-0 whitespace-nowrap">만원</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <label for="emergency-fund" class="w-[92px] text-[10.5px] font-bold text-charcoal whitespace-nowrap shrink-0 pl-1">
+                현재 보유 비상금
+              </label>
+              <div class="flex-1 flex items-center bg-white border border-[#DFD8C8] rounded-lg px-2.5 py-1 focus-within:border-brown">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="emergency-fund"
+                  placeholder="0"
+                  class="w-full min-w-0 bg-transparent text-sm font-extrabold text-charcoal placeholder:text-charcoal/40 focus:outline-none text-right pr-1"
+                />
+                <span class="text-[10px] text-muted shrink-0 whitespace-nowrap">만원</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: 6-Month Progress Bar & Status -->
+          <div class="md:col-span-5 md:border-l md:border-dashed md:border-[#DFD8C8] md:pl-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-[#4A2E1B] whitespace-nowrap">6개월 비상금 현황</span>
+              <span id="emergency-progress-text" class="text-[9px] font-medium text-muted whitespace-nowrap">
+                목표 6개월 중 0개월 달성 (0%)
+              </span>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <div class="w-full min-w-0">
+                <div class="grid grid-cols-6 gap-0.5 text-[9px] font-bold text-center mb-0.5">
+                  <span class="whitespace-nowrap text-[#BCA689]">1개월</span>
+                  <span class="whitespace-nowrap text-[#BCA689]">2개월</span>
+                  <span class="whitespace-nowrap text-[#BCA689]">3개월</span>
+                  <span class="whitespace-nowrap text-[#BCA689]">4개월</span>
+                  <span class="whitespace-nowrap text-[#BCA689]">5개월</span>
+                  <span class="whitespace-nowrap text-[#BCA689]">6개월</span>
+                </div>
+                <div class="grid grid-cols-6 rounded-full overflow-hidden border border-[#D5CEC0] bg-[#EFEAE1] h-4">
+                  <span data-month="1" class="em-seg flex items-center justify-center text-[9px] font-extrabold text-[#4A2E1B] border-r border-[#D5CEC0] transition"></span>
+                  <span data-month="2" class="em-seg flex items-center justify-center text-[9px] font-extrabold text-[#4A2E1B] border-r border-[#D5CEC0] transition"></span>
+                  <span data-month="3" class="em-seg flex items-center justify-center text-[9px] font-extrabold text-[#4A2E1B] border-r border-[#D5CEC0] transition"></span>
+                  <span data-month="4" class="em-seg flex items-center justify-center text-[9px] font-extrabold text-[#4A2E1B] border-r border-[#D5CEC0] transition"></span>
+                  <span data-month="5" class="em-seg flex items-center justify-center text-[9px] font-extrabold text-[#4A2E1B] border-r border-[#D5CEC0] transition"></span>
+                  <span data-month="6" class="em-seg flex items-center justify-center text-[9px] font-extrabold text-[#4A2E1B] transition"></span>
+                </div>
+              </div>
+
+              <!-- Status Summary Badge -->
+              <div class="flex items-center justify-start">
+                <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3ECE1] border border-[#E5DEC9]">
+                  <span id="emergency-status-icon" class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-[#BCA689] text-white text-[7px] font-bold shrink-0">·</span>
+                  <span id="emergency-status-title" class="text-[9px] font-bold text-[#9A866E] whitespace-nowrap">보유 비상금을 입력해 보세요</span>
+                  <span id="emergency-status-sub" class="text-[8.5px] font-semibold text-[#9A866E] whitespace-nowrap hidden"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 자금 현황 평가 -->
+        <div class="p-3 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] print-grid-12 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <!-- Left (3 cols): Title, Rate & Warm Status Badge -->
+          <div class="md:col-span-3 flex flex-col gap-1">
+            <span class="text-xs font-bold text-charcoal whitespace-nowrap">자금 현황 평가</span>
+            <div class="flex items-center gap-2">
+              <div class="flex items-baseline gap-0.5">
+                <span id="eval-save-invest-rate" class="text-2xl font-extrabold text-[#7A5438] leading-none">0</span>
+                <span class="text-xs font-bold text-muted">%</span>
+              </div>
+              <span id="eval-status-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EFEAE1] text-[10px] font-bold text-charcoal whitespace-nowrap">
+                <span id="eval-status-dot" class="inline-block w-1.5 h-1.5 rounded-full bg-muted"></span>
+                <span id="eval-status-text">입력 대기</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Right (9 cols): Stacked Progress Bar, 1-Line Legend + Fixed Right Golden Ratio, Comment -->
+          <div class="md:col-span-9 flex flex-col gap-1.5 min-w-0">
+            <!-- Stacked Ratio Bar -->
+            <div class="w-full h-3.5 rounded-full overflow-hidden bg-[#E5DEC9]/70 flex">
+              <div id="bar-saving" class="h-full bg-[#7A5438] transition-all duration-300" style="width: 0%;"></div>
+              <div id="bar-invest" class="h-full bg-[#232322] transition-all duration-300" style="width: 0%;"></div>
+              <div id="bar-fixed" class="h-full bg-[#C2B092] transition-all duration-300" style="width: 0%;"></div>
+              <div id="bar-spare" class="h-full bg-[#E5DEC9] transition-all duration-300" style="width: 100%;"></div>
+            </div>
+
+            <!-- 1-Line Legend (Left) + Golden Ratio Pill (Right Fixed) -->
+            <div class="flex flex-nowrap items-center justify-between gap-2 w-full min-w-0">
+              <div class="flex flex-nowrap items-center gap-x-2.5 text-[10px] font-semibold text-charcoal min-w-0 overflow-hidden">
+                <span class="inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-[#7A5438] shrink-0"></span>
+                  저축 <span id="pct-saving" class="font-bold">0%</span>
+                </span>
+                <span class="inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-[#232322] shrink-0"></span>
+                  투자 <span id="pct-invest" class="font-bold">0%</span>
+                </span>
+                <span class="inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-[#C2B092] shrink-0"></span>
+                  고정지출 <span id="pct-fixed" class="font-bold">0%</span>
+                </span>
+                <span class="inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-[#E5DEC9] border border-[#CFCAC0] shrink-0"></span>
+                  여윳돈 <span id="pct-spare" class="font-bold">100%</span>
+                </span>
+              </div>
+              <span class="text-[9.5px] font-semibold text-[#5C4430] bg-[#EFEAE1] px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                황금비율: 저축·투자 40%↑ · 고정지출 50%↓ · 여윳돈 10%
+              </span>
+            </div>
+
+            <!-- Comment -->
+            <p id="eval-comment" class="text-[10px] text-muted leading-snug">
+              실수령 소득과 지출, 저축·투자 목표를 입력하면 우리만의 비율이 자동으로 채워져요.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 비교 없는 우리만의 투자 원칙 -->
+    <section class="mt-3">
+      <div class="mb-2">
+        <h2 class="text-sm sm:text-[15px] font-bold text-charcoal">
+          3. 함께 돌아볼 투자 원칙 <span class="text-xs font-medium text-muted">ㅣ 비교는 그만, 워런버핏 마인드</span>
+        </h2>
+      </div>
+
+      <div class="print-grid-3 grid grid-cols-1 md:grid-cols-3 gap-2">
+        <!-- 단기: 1~3년 내 -->
+        <label class="horizon-card p-3 rounded-2xl bg-[#FBF7F2] border-2 border-[#E4D1BC] flex flex-col justify-between gap-1.5 cursor-pointer transition">
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <input type="checkbox" id="chk-horizon-short" class="sr-only" />
+                <span class="horizon-box w-3.5 h-3.5 rounded border border-[#8C5E3C] bg-white flex items-center justify-center shrink-0 transition">
+                  <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                </span>
+                <span class="text-[11px] font-extrabold text-[#9A7B5C] whitespace-nowrap">단기 (1~3년 내)</span>
+              </div>
+              <span class="text-[8.5px] font-bold px-2 py-0.5 rounded-lg bg-white text-charcoal border border-[#DFD8C8] whitespace-nowrap shrink-0">제1원칙: 돈을 잃지 마라</span>
+            </div>
+            <p class="text-[10.5px] text-[#4A3222] leading-[1.45]">
+              <span class="block text-[10px] font-semibold text-[#6E492D] mb-1">운용: 파킹통장·단기예금·단기 국채 등 원금을 지키는 안전 자산</span>
+              곧 쓸 돈은 주식처럼 오르락내리락하는 곳에 두지 않아요. 단기 매매로 무리한 수익을 노리기보다, 필요할 때 <strong class="text-accentred">손해 없이 바로 꺼내 쓸 수 있게 안전하게 보관</strong>합니다.
+            </p>
+          </div>
+        </label>
+
+        <!-- 중단기: 3~7년 -->
+        <label class="horizon-card p-3 rounded-2xl bg-[#F6EFE6] border-2 border-[#D4BEA5] flex flex-col justify-between gap-1.5 cursor-pointer transition">
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <input type="checkbox" id="chk-horizon-mid" class="sr-only" />
+                <span class="horizon-box w-3.5 h-3.5 rounded border border-[#6E492D] bg-white flex items-center justify-center shrink-0 transition">
+                  <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                </span>
+                <span class="text-[11px] font-extrabold text-[#6E4E33] whitespace-nowrap">중단기 (3~7년)</span>
+              </div>
+              <span class="text-[8.5px] font-bold px-2 py-0.5 rounded-lg bg-white text-charcoal border border-[#DFD8C8] whitespace-nowrap shrink-0">우리가 아는 만큼만</span>
+            </div>
+            <p class="text-[10.5px] text-[#3D2818] leading-[1.45]">
+              <span class="block text-[10px] font-semibold text-[#5A3A22] mb-1">운용: 우리가 이해하기 쉬운 우량 기업·배당·채권 등 차분한 자산</span>
+              남들이 좋다는 유행이나 어려운 종목은 피하고, 우리가 보고 <strong class="text-accentred">이해할 수 있는 튼튼한 사업</strong>에만 집중해요. 몇 년 뒤 목돈이 필요할 때를 대비해 <strong class="text-accentred">무리하지 않고 중심</strong>을 잡습니다.
+            </p>
+          </div>
+        </label>
+
+        <!-- 장기: 10년 이상 -->
+        <label class="horizon-card p-3 rounded-2xl bg-[#EFE6DC] border-2 border-[#BEA48B] flex flex-col justify-between gap-1.5 cursor-pointer transition">
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <input type="checkbox" id="chk-horizon-long" class="sr-only" />
+                <span class="horizon-box w-3.5 h-3.5 rounded border border-[#4A2E1B] bg-white flex items-center justify-center shrink-0 transition">
+                  <svg class="w-2.5 h-2.5 text-white opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                </span>
+                <span class="text-[11px] font-extrabold text-[#3A2313] whitespace-nowrap">장기 (10년 이상)</span>
+              </div>
+              <span class="text-[8.5px] font-bold px-2 py-0.5 rounded-lg bg-white text-charcoal border border-[#DFD8C8] whitespace-nowrap shrink-0">시간이 만들어 주는 힘</span>
+            </div>
+            <p class="text-[10.5px] text-[#2B1A0E] leading-[1.45]">
+              <span class="block text-[10px] font-semibold text-[#4A2E1B] mb-1">운용: 연금저축·ISA 절세계좌 내 미국 대표 지수(S&amp;P 500 등) 적립식 모으기</span>
+              타이밍을 맞추려 애쓰지 않고, 수수료가 낮은 대표 지수를 <strong class="text-accentred">적금처럼 꾸준히 모아 가요.</strong> 매일 시세창을 보는 대신 본업과 일상에 집중하며 <strong class="text-accentred">시간이 쌓아 주는 복리</strong>를 믿습니다.
+            </p>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <!-- Section 4: 우리의 한줄 다짐 -->
+    <section class="mt-3">
+      <div class="px-4 py-2.5 sm:px-5 rounded-2xl bg-[#FBF7EE] border border-[#EFE3C8] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5">
+        <div class="flex items-center gap-2 shrink-0">
+          <h3 class="text-sm sm:text-[15px] font-extrabold text-[#5C4430] tracking-tight whitespace-nowrap">
+            우리의 한줄 다짐
+          </h3>
+          <span class="text-[11px] font-semibold text-[#7A624E] tracking-[0.25em] whitespace-nowrap">
+            ୧ * .
+          </span>
+        </div>
+        <div class="flex-1 min-w-0 flex items-center gap-2">
+          <span class="text-accentred text-xs select-none shrink-0" aria-hidden="true">✎</span>
+          <input
+            type="text"
+            id="couple-pledge"
+            placeholder="예) 남들과 비교하지 않고, 우리 둘의 속도로..."
+            class="w-full text-xs text-charcoal bg-transparent border-b border-dashed border-[#C9BEB2] pb-0.5 leading-normal focus:outline-none focus:border-brown placeholder:text-muted/70"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-3 flex items-center justify-between gap-2 text-[10px] text-muted">
+      <span class="shrink-0">page. 1 ··· 비교하지 않고, 차곡차곡 쌓아가는 단단한 우리의 여정</span>
+      <span class="shrink-0">© 2027 [ @mani note ]. All rights reserved.</span>
+    </footer>
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (Hidden on Print) -->
+  <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl border border-warmborder">
+      <h3 class="text-base font-bold text-charcoal mb-1.5">입력 내용 초기화</h3>
+      <p class="text-xs sm:text-sm text-muted leading-relaxed mb-5">
+        작성하신 모든 내용과 브라우저에 저장된 데이터가 삭제됩니다. 처음 상태로 초기화할까요?
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button
+          id="btn-reset-cancel"
+          type="button"
+          class="px-3.5 py-2 text-xs sm:text-sm font-medium text-muted bg-[#FAF8F3] border border-warmborder rounded-xl hover:bg-warmborder/50 transition cursor-pointer whitespace-nowrap"
+        >
+          취소
+        </button>
+        <button
+          id="btn-reset-confirm"
+          type="button"
+          class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-accentred rounded-xl hover:bg-[#962D22] transition cursor-pointer whitespace-nowrap"
+        >
+          초기화
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_KEY = 'newlywed_money_plan_v11';
+
+      const els = {
+        partnerA: document.getElementById('partner-a'),
+        partnerB: document.getElementById('partner-b'),
+        planDate: document.getElementById('plan-date'),
+        chk100m: document.getElementById('chk-100m'),
+        chkHouse: document.getElementById('chk-house'),
+        chkBirth: document.getElementById('chk-birth'),
+        chkBaby: document.getElementById('chk-baby'),
+        chkRetire: document.getElementById('chk-retire'),
+        goalEtcMemo: document.getElementById('goal-etc-memo'),
+        goalTimingText: document.getElementById('goal-timing-text'),
+        goalTiming: document.getElementById('goal-timing'),
+        neededTiming: document.getElementById('needed-timing'),
+        assetRealestate: document.getElementById('asset-realestate'),
+        assetStock: document.getElementById('asset-stock'),
+        assetCash: document.getElementById('asset-cash'),
+        assetEtcLabel: document.getElementById('asset-etc-label'),
+        assetEtc: document.getElementById('asset-etc'),
+        calcNetWorth: document.getElementById('calc-net-worth'),
+        incomeHusband: document.getElementById('income-husband'),
+        incomeWife: document.getElementById('income-wife'),
+        calcTotalIncome: document.getElementById('calc-total-income'),
+        fixedExpense: document.getElementById('fixed-expense'),
+        calcFixedTotal: document.getElementById('calc-fixed-total'),
+        chkExpLoan: document.getElementById('chk-exp-loan'),
+        expLoanLabel: document.getElementById('exp-loan-label'),
+        expLoanAmt: document.getElementById('exp-loan-amt'),
+        chkExpRent: document.getElementById('chk-exp-rent'),
+        expRentAmt: document.getElementById('exp-rent-amt'),
+        chkExpAdmin: document.getElementById('chk-exp-admin'),
+        expAdminAmt: document.getElementById('exp-admin-amt'),
+        chkExpTelecom: document.getElementById('chk-exp-telecom'),
+        expTelecomAmt: document.getElementById('exp-telecom-amt'),
+        chkExpInsurance: document.getElementById('chk-exp-insurance'),
+        expInsuranceAmt: document.getElementById('exp-insurance-amt'),
+        chkExpLiving: document.getElementById('chk-exp-living'),
+        expLivingAmt: document.getElementById('exp-living-amt'),
+        chkExpShopping: document.getElementById('chk-exp-shopping'),
+        expShoppingAmt: document.getElementById('exp-shopping-amt'),
+        chkExpTravel: document.getElementById('chk-exp-travel'),
+        expTravelAmt: document.getElementById('exp-travel-amt'),
+        chkExpAllowance: document.getElementById('chk-exp-allowance'),
+        expAllowanceAmt: document.getElementById('exp-allowance-amt'),
+        chkExpEtc: document.getElementById('chk-exp-etc'),
+        fixedEtcMemo: document.getElementById('fixed-etc-memo'),
+        expEtcAmt: document.getElementById('exp-etc-amt'),
+        preSaving: document.getElementById('pre-saving'),
+        savingMemo: document.getElementById('saving-memo'),
+        preInvest: document.getElementById('pre-invest'),
+        investMonthlyMemo: document.getElementById('invest-monthly-memo'),
+        calcSpare: document.getElementById('calc-spare'),
+        calcSpareWrap: document.getElementById('calc-spare-wrap'),
+        calcSpareYear: document.getElementById('calc-spare-year'),
+        calcSpareYearWrap: document.getElementById('calc-spare-year-wrap'),
+        calcTotalGoalYear: document.getElementById('calc-total-goal-year'),
+        sparePlan: document.getElementById('spare-plan'),
+        emergencyFixed: document.getElementById('emergency-fixed'),
+        emergencyFund: document.getElementById('emergency-fund'),
+        emergencySegments: document.querySelectorAll('.em-seg'),
+        emergencyStatusIcon: document.getElementById('emergency-status-icon'),
+        emergencyStatusTitle: document.getElementById('emergency-status-title'),
+        emergencyStatusSub: document.getElementById('emergency-status-sub'),
+        emergencyProgressText: document.getElementById('emergency-progress-text'),
+        chkHorizonShort: document.getElementById('chk-horizon-short'),
+        chkHorizonMid: document.getElementById('chk-horizon-mid'),
+        chkHorizonLong: document.getElementById('chk-horizon-long'),
+        evalSaveInvestRate: document.getElementById('eval-save-invest-rate'),
+        evalStatusBadge: document.getElementById('eval-status-badge'),
+        evalStatusDot: document.getElementById('eval-status-dot'),
+        evalStatusText: document.getElementById('eval-status-text'),
+        barSaving: document.getElementById('bar-saving'),
+        barInvest: document.getElementById('bar-invest'),
+        barFixed: document.getElementById('bar-fixed'),
+        barSpare: document.getElementById('bar-spare'),
+        pctSaving: document.getElementById('pct-saving'),
+        pctInvest: document.getElementById('pct-invest'),
+        pctFixed: document.getElementById('pct-fixed'),
+        pctSpare: document.getElementById('pct-spare'),
+        evalComment: document.getElementById('eval-comment'),
+        couplePledge: document.getElementById('couple-pledge'),
+        saveStatus: document.getElementById('save-status'),
+        btnReset: document.getElementById('btn-reset'),
+        btnPrint: document.getElementById('btn-print'),
+        resetModal: document.getElementById('reset-modal'),
+        btnResetCancel: document.getElementById('btn-reset-cancel'),
+        btnResetConfirm: document.getElementById('btn-reset-confirm'),
+      };
+
+      const fixedItems = [
+        { chk: els.chkExpLoan, amt: els.expLoanAmt },
+        { chk: els.chkExpRent, amt: els.expRentAmt },
+        { chk: els.chkExpAdmin, amt: els.expAdminAmt },
+        { chk: els.chkExpTelecom, amt: els.expTelecomAmt },
+        { chk: els.chkExpInsurance, amt: els.expInsuranceAmt },
+        { chk: els.chkExpLiving, amt: els.expLivingAmt },
+        { chk: els.chkExpShopping, amt: els.expShoppingAmt },
+        { chk: els.chkExpTravel, amt: els.expTravelAmt },
+        { chk: els.chkExpAllowance, amt: els.expAllowanceAmt },
+        { chk: els.chkExpEtc, amt: els.expEtcAmt },
+      ].filter((item) => item.chk && item.amt);
+
+      // Section 1 목표 체크박스별 placeholder 매핑
+      const goalCheckItems = [
+        {
+          chk: els.chk100m,
+          placeholder: '예) 신혼집 종잣돈 1억 만들기',
+        },
+        {
+          chk: els.chkHouse,
+          placeholder: '예) 수도권 역근처 7억 20평대 아파트 매매 후 전세 주기',
+        },
+        {
+          chk: els.chkBirth,
+          placeholder: '예) 육아용품, 조리원, 증여할 돈 만들기',
+        },
+        {
+          chk: els.chkBaby,
+          placeholder: '예) 연금저축·ISA로 노후 월 생활비 300만원 만들기',
+        },
+        {
+          chk: els.chkRetire,
+          placeholder: '예) 이루고 싶은 우리만의 목표를 적어보세요',
+        },
+      ].filter((item) => item.chk);
+
+      const DEFAULT_GOAL_PLACEHOLDER = '예) 신혼집 보증금 1억 만들기';
+
+      function updateGoalPlaceholder() {
+        if (!els.neededTiming) return;
+        const selected = goalCheckItems.find((item) => item.chk.checked);
+        els.neededTiming.placeholder = selected ? selected.placeholder : DEFAULT_GOAL_PLACEHOLDER;
+      }
+
+      const numericFields = [
+        els.assetRealestate,
+        els.assetStock,
+        els.assetCash,
+        els.assetEtc,
+        els.incomeHusband,
+        els.incomeWife,
+        els.expLoanAmt,
+        els.expRentAmt,
+        els.expAdminAmt,
+        els.expTelecomAmt,
+        els.expInsuranceAmt,
+        els.expLivingAmt,
+        els.expShoppingAmt,
+        els.expTravelAmt,
+        els.expAllowanceAmt,
+        els.expEtcAmt,
+        els.preSaving,
+        els.preInvest,
+        els.emergencyFixed,
+        els.emergencyFund,
+      ].filter(Boolean);
+
+      function getTodayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function formatDateISO(d) {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      // "5년뒤", "6개월 후", "100일뒤" 같은 입력을 작성일 기준 날짜로 변환
+      function applyGoalTimingFromText() {
+        if (!els.goalTimingText || !els.goalTiming) return;
+        const raw = els.goalTimingText.value.replace(/\s+/g, '');
+        if (!raw) return;
+
+        const match = raw.match(/(\d+)\s*(년|개월|달|주|일)/);
+        if (!match) return;
+
+        const amount = parseInt(match[1], 10);
+        const unit = match[2];
+        const baseStr = els.planDate && els.planDate.value ? els.planDate.value : getTodayISO();
+        const [y, m, d] = baseStr.split('-').map(Number);
+        const target = new Date(y, m - 1, d);
+
+        if (unit === '년') {
+          target.setFullYear(target.getFullYear() + amount);
+        } else if (unit === '개월' || unit === '달') {
+          target.setMonth(target.getMonth() + amount);
+        } else if (unit === '주') {
+          target.setDate(target.getDate() + amount * 7);
+        } else if (unit === '일') {
+          target.setDate(target.getDate() + amount);
+        }
+
+        els.goalTiming.value = formatDateISO(target);
+      }
+
+      function parseNum(value) {
+        const cleaned = String(value || '').replace(/[^0-9]/g, '');
+        return cleaned ? parseInt(cleaned, 10) : 0;
+      }
+
+      function formatWithCommas(num) {
+        const n = Number(num) || 0;
+        return n.toLocaleString('ko-KR');
+      }
+
+      // Largest remainder method: 반올림 오차 없이 합산이 항상 정확히 100%가 되도록 계산
+      function allocatePercentages(values, total) {
+        if (!total || total <= 0) {
+          return values.map(() => 0);
+        }
+        const safeValues = values.map((v) => Math.max(0, Number(v) || 0));
+        const exact = safeValues.map((v) => (v / total) * 100);
+        const floored = exact.map((p) => Math.floor(p));
+        let remainder = 100 - floored.reduce((acc, v) => acc + v, 0);
+
+        const order = exact
+          .map((p, idx) => ({ idx, frac: p - floored[idx] }))
+          .sort((a, b) => b.frac - a.frac);
+
+        for (let i = 0; i < order.length && remainder > 0; i++) {
+          floored[order[i].idx] += 1;
+          remainder -= 1;
+        }
+        return floored;
+      }
+
+      function sumCheckedFixedExpenses() {
+        let sum = 0;
+        let hasAnyCheckedAmount = false;
+        fixedItems.forEach(({ chk, amt }) => {
+          if (chk && chk.checked) {
+            const val = parseNum(amt.value);
+            if (val > 0) hasAnyCheckedAmount = true;
+            sum += val;
+          }
+        });
+
+        const formattedSum = hasAnyCheckedAmount || sum > 0 ? formatWithCommas(sum) : '';
+        if (els.fixedExpense) els.fixedExpense.value = formattedSum;
+        if (els.emergencyFixed) els.emergencyFixed.value = formattedSum;
+        if (els.calcFixedTotal) els.calcFixedTotal.textContent = formatWithCommas(sum);
+      }
+
+      function setEvalBadge(bgClass, dotClass, textClass, label, comment) {
+        if (els.evalStatusBadge) {
+          els.evalStatusBadge.className = `inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${bgClass} ${textClass}`;
+        }
+        if (els.evalStatusDot) {
+          els.evalStatusDot.className = `inline-block w-1.5 h-1.5 rounded-full ${dotClass}`;
+        }
+        if (els.evalStatusText) {
+          els.evalStatusText.textContent = label;
+        }
+        if (els.evalComment) {
+          els.evalComment.textContent = comment;
+        }
+      }
+
+      function recalculateCashflow() {
+        // 순자산 자동 합산
+        const netWorth =
+          parseNum(els.assetRealestate?.value) +
+          parseNum(els.assetStock?.value) +
+          parseNum(els.assetCash?.value) +
+          parseNum(els.assetEtc?.value);
+        if (els.calcNetWorth) {
+          els.calcNetWorth.textContent = formatWithCommas(netWorth);
+        }
+
+        // 소득 / 고정지출 / 저축 / 투자 / 여윳돈 계산
+        const husband = parseNum(els.incomeHusband?.value);
+        const wife = parseNum(els.incomeWife?.value);
+        const fixed = parseNum(els.fixedExpense?.value);
+        const saving = parseNum(els.preSaving?.value);
+        const invest = parseNum(els.preInvest?.value);
+
+        const totalIncome = husband + wife;
+        const saveInvestTotal = saving + invest;
+        const livingLimit = totalIncome - fixed - saveInvestTotal;
+
+        if (els.calcTotalIncome) els.calcTotalIncome.textContent = formatWithCommas(totalIncome);
+        if (els.calcFixedTotal) els.calcFixedTotal.textContent = formatWithCommas(fixed);
+        if (els.calcSpare) els.calcSpare.textContent = formatWithCommas(livingLimit);
+        if (els.calcTotalGoalYear) els.calcTotalGoalYear.textContent = formatWithCommas(saveInvestTotal * 12);
+        if (els.calcSpareYear) els.calcSpareYear.textContent = formatWithCommas(livingLimit * 12);
+
+        if (els.calcSpareWrap) {
+          els.calcSpareWrap.className =
+            livingLimit < 0
+              ? 'flex items-baseline justify-between gap-1 border-b border-[#CFCAC0] pb-1 mt-auto text-[#962D22]'
+              : 'flex items-baseline justify-between gap-1 border-b border-[#CFCAC0] pb-1 mt-auto text-[#4A2E1B]';
+        }
+        if (els.calcSpareYearWrap) {
+          els.calcSpareYearWrap.className =
+            livingLimit < 0
+              ? 'flex items-baseline justify-between gap-1 border-b border-[#CFCAC0] pb-0.5 text-[#962D22]'
+              : 'flex items-baseline justify-between gap-1 border-b border-[#CFCAC0] pb-0.5 text-charcoal';
+        }
+
+        // 자금 현황 평가 자동 계산
+        if (totalIncome > 0) {
+          const safeSpare = Math.max(0, livingLimit);
+          const totalForBar = saving + invest + fixed + safeSpare;
+          const [savePct, investPct, fixedPct, sparePct] = allocatePercentages(
+            [saving, invest, fixed, safeSpare],
+            totalForBar
+          );
+          const saveInvestPct = Math.round((saveInvestTotal / totalIncome) * 100);
+
+          if (totalForBar > 0) {
+            if (els.barSaving) els.barSaving.style.width = `${(saving / totalForBar) * 100}%`;
+            if (els.barInvest) els.barInvest.style.width = `${(invest / totalForBar) * 100}%`;
+            if (els.barFixed) els.barFixed.style.width = `${(fixed / totalForBar) * 100}%`;
+            if (els.barSpare) els.barSpare.style.width = `${(safeSpare / totalForBar) * 100}%`;
+          }
+
+          if (els.pctSaving) els.pctSaving.textContent = `${savePct}%`;
+          if (els.pctInvest) els.pctInvest.textContent = `${investPct}%`;
+          if (els.pctFixed) els.pctFixed.textContent = `${fixedPct}%`;
+          if (els.pctSpare) els.pctSpare.textContent = `${sparePct}%`;
+          if (els.evalSaveInvestRate) els.evalSaveInvestRate.textContent = String(saveInvestPct);
+
+          if (livingLimit < 0) {
+            setEvalBadge(
+              'bg-[#EAE4DC]',
+              'bg-[#232322]',
+              'text-[#232322]',
+              '조정 필요',
+              '지출과 저축·투자 합계가 실수령 소득을 조금 넘었어요. 금액을 함께 점검해 보세요.'
+            );
+          } else if (saveInvestPct >= 40 && fixedPct <= 50) {
+            setEvalBadge(
+              'bg-[#4A3525]',
+              'bg-[#F5F3EE]',
+              'text-[#FFFFFF]',
+              '탄탄한 페이스',
+              '황금비율(저축·투자 40%↑ · 고정지출 50%↓)을 정말 잘 지키고 계시네요!'
+            );
+          } else if (saveInvestPct >= 40 && fixedPct > 50) {
+            setEvalBadge(
+              'bg-[#EFE6DC]',
+              'bg-[#7A5438]',
+              'text-[#5C4430]',
+              '잘 가고 있어요',
+              '저축·투자 의지가 정말 든든해요! 고정지출 비중만 조금 더 낮춰보세요.'
+            );
+          } else if (saveInvestPct >= 20) {
+            setEvalBadge(
+              'bg-[#F3ECE1]',
+              'bg-[#9A7B5C]',
+              'text-[#7A5438]',
+              '잘 가고 있어요',
+              '좋은 출발이에요. 부담 없는 선에서 고정지출이나 변동지출을 조금씩 줄여보세요.'
+            );
+          } else {
+            setEvalBadge(
+              'bg-[#F5F3EE]',
+              'bg-[#BCA689]',
+              'text-[#8A7B6A]',
+              '함께 점검해요',
+              '저축·투자 비율이 다소 낮아요. 바로 줄일 수 있는 항목을 1~2개 짚어보세요.'
+            );
+          }
+        } else {
+          if (els.barSaving) els.barSaving.style.width = '0%';
+          if (els.barInvest) els.barInvest.style.width = '0%';
+          if (els.barFixed) els.barFixed.style.width = '0%';
+          if (els.barSpare) els.barSpare.style.width = '100%';
+          if (els.pctSaving) els.pctSaving.textContent = '0%';
+          if (els.pctInvest) els.pctInvest.textContent = '0%';
+          if (els.pctFixed) els.pctFixed.textContent = '0%';
+          if (els.pctSpare) els.pctSpare.textContent = '100%';
+          if (els.evalSaveInvestRate) els.evalSaveInvestRate.textContent = '0';
+          setEvalBadge(
+            'bg-[#F5F3EE]',
+            'bg-[#BCA689]',
+            'text-[#8A7B6A]',
+            '입력 대기',
+            '실수령 소득과 지출을 입력하면 우리만의 자금 현황을 분석해 드려요.'
+          );
+        }
+
+        // 6개월 비상금 현황 계산
+        const emFixed = parseNum(els.emergencyFixed?.value);
+        const emCurrent = parseNum(els.emergencyFund?.value);
+        const months = emFixed > 0 ? emCurrent / emFixed : 0;
+
+        const emGradients = {
+          1: { bg: 'linear-gradient(180deg, #7A5C43 0%, #5C4430 100%)', border: '#4A3525', text: '#FFFFFF' },
+          2: { bg: 'linear-gradient(180deg, #987B5E 0%, #7D6247 100%)', border: '#664E38', text: '#FFFFFF' },
+          3: { bg: 'linear-gradient(180deg, #B59B7B 0%, #9E8364 100%)', border: '#876F53', text: '#FFFFFF' },
+          4: { bg: 'linear-gradient(180deg, #CBB596 0%, #B8A080 100%)', border: '#A38B6B', text: '#FFFFFF' },
+          5: { bg: 'linear-gradient(180deg, #DED0BA 0%, #CEBC9F 100%)', border: '#B8A68B', text: '#FFFFFF' },
+          6: { bg: 'linear-gradient(180deg, #ECE3D4 0%, #E0D4BE 100%)', border: '#CFC1AA', text: '#FFFFFF' },
+        };
+
+        els.emergencySegments.forEach((seg) => {
+          const monthIdx = parseInt(seg.dataset.month, 10);
+          const isFilled = emFixed > 0 && months >= monthIdx;
+          if (isFilled && emGradients[monthIdx]) {
+            const style = emGradients[monthIdx];
+            seg.style.background = style.bg;
+            seg.style.borderColor = style.border;
+            seg.style.color = style.text;
+            seg.textContent = '✓';
+          } else {
+            seg.style.background = '#EFEAE1';
+            seg.style.borderColor = '#D5CEC0';
+            seg.style.color = '#4A2E1B';
+            seg.textContent = '';
+          }
+        });
+
+        if (els.emergencyProgressText) {
+          const achievedMonths = emFixed > 0 ? Math.min(6, months) : 0;
+          const achievedPct = emFixed > 0 ? Math.min(100, Math.round((months / 6) * 100)) : 0;
+          const formattedMonths = Number.isInteger(achievedMonths) ? achievedMonths : achievedMonths.toFixed(1);
+          els.emergencyProgressText.textContent = `목표 6개월 중 ${formattedMonths}개월 달성 (${achievedPct}%)`;
+        }
+
+        if (els.emergencyStatusIcon && els.emergencyStatusTitle && els.emergencyStatusSub) {
+          if (emFixed <= 0 && emCurrent <= 0) {
+            els.emergencyStatusIcon.className = 'inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-[#BCA689] text-white text-[7px] font-bold shrink-0';
+            els.emergencyStatusIcon.textContent = '·';
+            els.emergencyStatusTitle.textContent = '보유 비상금을 입력해 보세요';
+            els.emergencyStatusTitle.className = 'text-[9px] font-bold text-[#9A866E] whitespace-nowrap';
+            els.emergencyStatusSub.textContent = '';
+            els.emergencyStatusSub.classList.add('hidden');
+          } else if (emFixed <= 0) {
+            els.emergencyStatusIcon.className = 'inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-[#BCA689] text-white text-[7px] font-bold shrink-0';
+            els.emergencyStatusIcon.textContent = '·';
+            els.emergencyStatusTitle.textContent = '필수고정지출 입력 필요';
+            els.emergencyStatusTitle.className = 'text-[9px] font-bold text-[#9A866E] whitespace-nowrap';
+            els.emergencyStatusSub.textContent = '';
+            els.emergencyStatusSub.classList.add('hidden');
+          } else if (months >= 6) {
+            els.emergencyStatusIcon.className = 'inline-flex items-center justify-center w-3 h-3 rounded-full bg-[#B5944E] text-white text-[8px] font-bold shrink-0';
+            els.emergencyStatusIcon.textContent = '✓';
+            els.emergencyStatusTitle.textContent = '권장비상금 달성';
+            els.emergencyStatusTitle.className = 'text-[9px] font-bold text-[#4A2E1B] whitespace-nowrap';
+            els.emergencyStatusSub.textContent = `약 ${months.toFixed(1)}개월분 확보`;
+            els.emergencyStatusSub.className = 'text-[8.5px] font-semibold text-[#4A2E1B] whitespace-nowrap pl-1';
+          } else {
+            const shortfall = Math.max(0, emFixed * 6 - emCurrent);
+            els.emergencyStatusIcon.className = 'inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-[#232322] shrink-0 mx-0.5';
+            els.emergencyStatusIcon.textContent = '';
+            els.emergencyStatusTitle.textContent = '권장비상금 미달';
+            els.emergencyStatusTitle.className = 'text-[9px] font-bold text-charcoal whitespace-nowrap';
+            els.emergencyStatusSub.textContent = `약 ${months.toFixed(1)}개월 · ${formatWithCommas(shortfall)}만원 부족`;
+            els.emergencyStatusSub.className = 'text-[8.5px] font-semibold text-charcoal whitespace-nowrap pl-1';
+          }
+        }
+      }
+
+      function saveState() {
+        try {
+          const state = {
+            partnerA: els.partnerA?.value || '',
+            partnerB: els.partnerB?.value || '',
+            planDate: els.planDate?.value || '',
+            chk100m: !!els.chk100m?.checked,
+            chkHouse: !!els.chkHouse?.checked,
+            chkBirth: !!els.chkBirth?.checked,
+            chkBaby: !!els.chkBaby?.checked,
+            chkRetire: !!els.chkRetire?.checked,
+            goalEtcMemo: els.goalEtcMemo?.value || '',
+            goalTimingText: els.goalTimingText?.value || '',
+            goalTiming: els.goalTiming?.value || '',
+            neededTiming: els.neededTiming?.value || '',
+            assetRealestate: els.assetRealestate?.value || '',
+            assetStock: els.assetStock?.value || '',
+            assetCash: els.assetCash?.value || '',
+            assetEtcLabel: els.assetEtcLabel?.value || '',
+            assetEtc: els.assetEtc?.value || '',
+            incomeHusband: els.incomeHusband?.value || '',
+            incomeWife: els.incomeWife?.value || '',
+            fixedExpense: els.fixedExpense?.value || '',
+            chkExpLoan: !!els.chkExpLoan?.checked,
+            expLoanLabel: els.expLoanLabel?.value || '',
+            expLoanAmt: els.expLoanAmt?.value || '',
+            chkExpRent: !!els.chkExpRent?.checked,
+            expRentAmt: els.expRentAmt?.value || '',
+            chkExpAdmin: !!els.chkExpAdmin?.checked,
+            expAdminAmt: els.expAdminAmt?.value || '',
+            chkExpTelecom: !!els.chkExpTelecom?.checked,
+            expTelecomAmt: els.expTelecomAmt?.value || '',
+            chkExpInsurance: !!els.chkExpInsurance?.checked,
+            expInsuranceAmt: els.expInsuranceAmt?.value || '',
+            chkExpLiving: !!els.chkExpLiving?.checked,
+            expLivingAmt: els.expLivingAmt?.value || '',
+            chkExpShopping: !!els.chkExpShopping?.checked,
+            expShoppingAmt: els.expShoppingAmt?.value || '',
+            chkExpTravel: !!els.chkExpTravel?.checked,
+            expTravelAmt: els.expTravelAmt?.value || '',
+            chkExpAllowance: !!els.chkExpAllowance?.checked,
+            expAllowanceAmt: els.expAllowanceAmt?.value || '',
+            chkExpEtc: !!els.chkExpEtc?.checked,
+            fixedEtcMemo: els.fixedEtcMemo?.value || '',
+            expEtcAmt: els.expEtcAmt?.value || '',
+            preSaving: els.preSaving?.value || '',
+            savingMemo: els.savingMemo?.value || '',
+            preInvest: els.preInvest?.value || '',
+            investMonthlyMemo: els.investMonthlyMemo?.value || '',
+            sparePlan: els.sparePlan?.value || '',
+            emergencyFixed: els.emergencyFixed?.value || '',
+            emergencyFund: els.emergencyFund?.value || '',
+            chkHorizonShort: !!els.chkHorizonShort?.checked,
+            chkHorizonMid: !!els.chkHorizonMid?.checked,
+            chkHorizonLong: !!els.chkHorizonLong?.checked,
+            couplePledge: els.couplePledge?.value || '',
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (els.saveStatus) els.saveStatus.textContent = '방금 자동 저장됨';
+        } catch (err) {
+          console.error('Save error:', err);
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            if (els.planDate) els.planDate.value = getTodayISO();
+            updateGoalPlaceholder();
+            sumCheckedFixedExpenses();
+            recalculateCashflow();
+            return;
+          }
+          const state = JSON.parse(raw);
+          if (els.partnerA) els.partnerA.value = state.partnerA || '';
+          if (els.partnerB) els.partnerB.value = state.partnerB || '';
+          if (els.planDate) els.planDate.value = state.planDate || getTodayISO();
+          if (els.chk100m) els.chk100m.checked = !!state.chk100m;
+          if (els.chkHouse) els.chkHouse.checked = !!state.chkHouse;
+          if (els.chkBirth) els.chkBirth.checked = !!state.chkBirth;
+          if (els.chkBaby) els.chkBaby.checked = !!state.chkBaby;
+          if (els.chkRetire) els.chkRetire.checked = !!state.chkRetire;
+          if (els.goalEtcMemo) els.goalEtcMemo.value = state.goalEtcMemo || '';
+          if (els.goalTimingText) els.goalTimingText.value = state.goalTimingText || '';
+          if (els.goalTiming) els.goalTiming.value = state.goalTiming || '';
+          if (els.neededTiming) els.neededTiming.value = state.neededTiming || '';
+          if (els.assetRealestate) els.assetRealestate.value = state.assetRealestate || '';
+          if (els.assetStock) els.assetStock.value = state.assetStock || '';
+          if (els.assetCash) els.assetCash.value = state.assetCash || '';
+          if (els.assetEtcLabel) els.assetEtcLabel.value = state.assetEtcLabel || '';
+          if (els.assetEtc) els.assetEtc.value = state.assetEtc || '';
+          if (els.incomeHusband) els.incomeHusband.value = state.incomeHusband || '';
+          if (els.incomeWife) els.incomeWife.value = state.incomeWife || '';
+          if (els.fixedExpense) els.fixedExpense.value = state.fixedExpense || '';
+          if (els.chkExpLoan) els.chkExpLoan.checked = !!state.chkExpLoan;
+          if (els.expLoanLabel) els.expLoanLabel.value = state.expLoanLabel || '';
+          if (els.expLoanAmt) els.expLoanAmt.value = state.expLoanAmt || '';
+          if (els.chkExpRent) els.chkExpRent.checked = !!state.chkExpRent;
+          if (els.expRentAmt) els.expRentAmt.value = state.expRentAmt || '';
+          if (els.chkExpAdmin) els.chkExpAdmin.checked = !!state.chkExpAdmin;
+          if (els.expAdminAmt) els.expAdminAmt.value = state.expAdminAmt || '';
+          if (els.chkExpTelecom) els.chkExpTelecom.checked = !!state.chkExpTelecom;
+          if (els.expTelecomAmt) els.expTelecomAmt.value = state.expTelecomAmt || '';
+          if (els.chkExpInsurance) els.chkExpInsurance.checked = !!state.chkExpInsurance;
+          if (els.expInsuranceAmt) els.expInsuranceAmt.value = state.expInsuranceAmt || '';
+          if (els.chkExpLiving) els.chkExpLiving.checked = !!state.chkExpLiving;
+          if (els.expLivingAmt) els.expLivingAmt.value = state.expLivingAmt || '';
+          if (els.chkExpShopping) els.chkExpShopping.checked = !!state.chkExpShopping;
+          if (els.expShoppingAmt) els.expShoppingAmt.value = state.expShoppingAmt || '';
+          if (els.chkExpTravel) els.chkExpTravel.checked = !!state.chkExpTravel;
+          if (els.expTravelAmt) els.expTravelAmt.value = state.expTravelAmt || '';
+          if (els.chkExpAllowance) els.chkExpAllowance.checked = !!state.chkExpAllowance;
+          if (els.expAllowanceAmt) els.expAllowanceAmt.value = state.expAllowanceAmt || '';
+          if (els.chkExpEtc) els.chkExpEtc.checked = !!state.chkExpEtc;
+          if (els.fixedEtcMemo) els.fixedEtcMemo.value = state.fixedEtcMemo || '';
+          if (els.expEtcAmt) els.expEtcAmt.value = state.expEtcAmt || '';
+          if (els.preSaving) els.preSaving.value = state.preSaving || '';
+          if (els.savingMemo) els.savingMemo.value = state.savingMemo || '';
+          if (els.preInvest) els.preInvest.value = state.preInvest || '';
+          if (els.investMonthlyMemo) els.investMonthlyMemo.value = state.investMonthlyMemo || '';
+          if (els.sparePlan) els.sparePlan.value = state.sparePlan || '';
+          if (els.emergencyFixed) els.emergencyFixed.value = state.emergencyFixed || state.fixedExpense || '';
+          if (els.emergencyFund) els.emergencyFund.value = state.emergencyFund || '';
+          if (els.chkHorizonShort) els.chkHorizonShort.checked = !!state.chkHorizonShort;
+          if (els.chkHorizonMid) els.chkHorizonMid.checked = !!state.chkHorizonMid;
+          if (els.chkHorizonLong) els.chkHorizonLong.checked = !!state.chkHorizonLong;
+          if (els.couplePledge) els.couplePledge.value = state.couplePledge || '';
+
+          updateGoalPlaceholder();
+          sumCheckedFixedExpenses();
+          recalculateCashflow();
+        } catch (err) {
+          console.error('Load error:', err);
+          if (els.planDate) els.planDate.value = getTodayISO();
+          updateGoalPlaceholder();
+          sumCheckedFixedExpenses();
+          recalculateCashflow();
+        }
+      }
+
+      function resetAll() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          console.error('Reset storage error:', err);
+        }
+
+        if (els.partnerA) els.partnerA.value = '';
+        if (els.partnerB) els.partnerB.value = '';
+        if (els.planDate) els.planDate.value = getTodayISO();
+        if (els.chk100m) els.chk100m.checked = false;
+        if (els.chkHouse) els.chkHouse.checked = false;
+        if (els.chkBirth) els.chkBirth.checked = false;
+        if (els.chkBaby) els.chkBaby.checked = false;
+        if (els.chkRetire) els.chkRetire.checked = false;
+        if (els.goalEtcMemo) els.goalEtcMemo.value = '';
+        if (els.goalTimingText) els.goalTimingText.value = '';
+        if (els.goalTiming) els.goalTiming.value = '';
+        if (els.neededTiming) els.neededTiming.value = '';
+        if (els.assetRealestate) els.assetRealestate.value = '';
+        if (els.assetStock) els.assetStock.value = '';
+        if (els.assetCash) els.assetCash.value = '';
+        if (els.assetEtcLabel) els.assetEtcLabel.value = '';
+        if (els.assetEtc) els.assetEtc.value = '';
+        if (els.incomeHusband) els.incomeHusband.value = '';
+        if (els.incomeWife) els.incomeWife.value = '';
+        if (els.fixedExpense) els.fixedExpense.value = '';
+        fixedItems.forEach(({ chk, amt }) => {
+          chk.checked = false;
+          amt.value = '';
+        });
+        if (els.expLoanLabel) els.expLoanLabel.value = '';
+        if (els.fixedEtcMemo) els.fixedEtcMemo.value = '';
+        if (els.preSaving) els.preSaving.value = '';
+        if (els.savingMemo) els.savingMemo.value = '';
+        if (els.preInvest) els.preInvest.value = '';
+        if (els.investMonthlyMemo) els.investMonthlyMemo.value = '';
+        if (els.sparePlan) els.sparePlan.value = '';
+        if (els.emergencyFixed) els.emergencyFixed.value = '';
+        if (els.emergencyFund) els.emergencyFund.value = '';
+        if (els.chkHorizonShort) els.chkHorizonShort.checked = false;
+        if (els.chkHorizonMid) els.chkHorizonMid.checked = false;
+        if (els.chkHorizonLong) els.chkHorizonLong.checked = false;
+        if (els.couplePledge) els.couplePledge.value = '';
+
+        updateGoalPlaceholder();
+        sumCheckedFixedExpenses();
+        recalculateCashflow();
+        if (els.saveStatus) els.saveStatus.textContent = '초기화되었습니다';
+      }
+
+      // Section 1 목표 체크박스: 1개만 선택 & placeholder 자동 변경
+      goalCheckItems.forEach(({ chk }) => {
+        chk.addEventListener('change', () => {
+          if (chk.checked) {
+            goalCheckItems.forEach((other) => {
+              if (other.chk !== chk) other.chk.checked = false;
+            });
+          }
+          updateGoalPlaceholder();
+          saveState();
+        });
+      });
+
+      const fixedAmtSet = new Set(fixedItems.map((item) => item.amt));
+
+      // Live comma formatting on all numeric fields (input & change 모두 바인딩)
+      numericFields.forEach((field) => {
+        const handleNumericUpdate = () => {
+          const digits = field.value.replace(/[^0-9]/g, '');
+          field.value = digits ? formatWithCommas(parseInt(digits, 10)) : '';
+          if (fixedAmtSet.has(field)) {
+            const matched = fixedItems.find((item) => item.amt === field);
+            if (matched && parseNum(field.value) > 0) {
+              matched.chk.checked = true;
+            }
+            sumCheckedFixedExpenses();
+          }
+          recalculateCashflow();
+          saveState();
+        };
+        field.addEventListener('input', handleNumericUpdate);
+        field.addEventListener('change', handleNumericUpdate);
+      });
+
+      // Fixed expense checkbox change: auto-sum & recalculate
+      fixedItems.forEach(({ chk }) => {
+        chk.addEventListener('change', () => {
+          sumCheckedFixedExpenses();
+          recalculateCashflow();
+          saveState();
+        });
+      });
+
+      // Auto-save for non-numeric inputs and checkboxes
+      const otherInputs = [
+        els.partnerA,
+        els.partnerB,
+        els.planDate,
+        els.goalEtcMemo,
+        els.goalTimingText,
+        els.goalTiming,
+        els.neededTiming,
+        els.assetEtcLabel,
+        els.expLoanLabel,
+        els.fixedEtcMemo,
+        els.savingMemo,
+        els.investMonthlyMemo,
+        els.sparePlan,
+        els.chkHorizonShort,
+        els.chkHorizonMid,
+        els.chkHorizonLong,
+        els.couplePledge,
+      ].filter(Boolean);
+
+      otherInputs.forEach((el) => {
+        el.addEventListener('input', saveState);
+        el.addEventListener('change', saveState);
+      });
+
+      if (els.goalTimingText) {
+        els.goalTimingText.addEventListener('input', () => {
+          applyGoalTimingFromText();
+          saveState();
+        });
+      }
+
+      if (els.planDate) {
+        els.planDate.addEventListener('change', () => {
+          if (els.goalTimingText && els.goalTimingText.value.trim()) {
+            applyGoalTimingFromText();
+            saveState();
+          }
+        });
+      }
+
+      if (els.expLoanLabel && els.chkExpLoan) {
+        els.expLoanLabel.addEventListener('input', () => {
+          if (els.expLoanLabel.value.trim().length > 0) {
+            els.chkExpLoan.checked = true;
+            sumCheckedFixedExpenses();
+            recalculateCashflow();
+            saveState();
+          }
+        });
+      }
+
+      if (els.fixedEtcMemo && els.chkExpEtc) {
+        els.fixedEtcMemo.addEventListener('input', () => {
+          if (els.fixedEtcMemo.value.trim().length > 0) {
+            els.chkExpEtc.checked = true;
+            sumCheckedFixedExpenses();
+            recalculateCashflow();
+            saveState();
+          }
+        });
+      }
+
+      // Print button
+      if (els.btnPrint) {
+        els.btnPrint.addEventListener('click', () => {
+          window.print();
+        });
+      }
+
+      // Reset confirmation modal controls
+      if (els.btnReset && els.resetModal) {
+        els.btnReset.addEventListener('click', () => {
+          els.resetModal.classList.remove('hidden');
+          els.resetModal.classList.add('flex');
+        });
+      }
+
+      if (els.btnResetCancel && els.resetModal) {
+        els.btnResetCancel.addEventListener('click', () => {
+          els.resetModal.classList.add('hidden');
+          els.resetModal.classList.remove('flex');
+        });
+      }
+
+      if (els.btnResetConfirm && els.resetModal) {
+        els.btnResetConfirm.addEventListener('click', () => {
+          resetAll();
+          els.resetModal.classList.add('hidden');
+          els.resetModal.classList.remove('flex');
+        });
+      }
+
+      if (els.resetModal) {
+        els.resetModal.addEventListener('click', (e) => {
+          if (e.target === els.resetModal) {
+            els.resetModal.classList.add('hidden');
+            els.resetModal.classList.remove('flex');
+          }
+        });
+      }
+
+      // Initialize
+      loadState();
+    });
+  </script>
+</body>
+</html>
